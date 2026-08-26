@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三更铺</title>
+    <!-- 本店只在深夜营业。 -->
+    <meta name="description" content="三更铺，只在深夜营业。">
+    <style>
+        /* ========== 全局基础 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            /* 模拟夜晚的暗红雾气 */
+            background-image: 
+                radial-gradient(ellipse at 50% 30%, rgba(80, 0, 0, 0.4) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(60, 0, 0, 0.2) 0%, transparent 50%);
+            color: #b0b0b0;
+            font-family: '楷体', 'KaiTi', '宋体', 'SimSun', serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 背景噪点：用极细的重复径向渐变模拟旧纸张颗粒 */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 3px);
+            z-index: 9999;
+        }
+
+        /* ========== 主容器 ========== */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: rgba(18, 18, 18, 0.95);
+            border: 1px solid #2a2a2a;
+            border-radius: 2px;
+            padding: 30px 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 10px rgba(120, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== 店铺名 ========== */
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            color: #8b0000;
+            letter-spacing: 10px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 8px rgba(139, 0, 0, 0.6);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.8em;
+            color: #555;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        /* ========== 状态栏 ========== */
+        .status {
+            text-align: center;
+            margin: 15px 0 20px;
+            color: #8b0000;
+            font-size: 1.3em;
+            letter-spacing: 3px;
+            text-shadow: 0 0 5px rgba(139, 0, 0, 0.4);
+        }
+
+        /* ========== 首页商品列表 ========== */
+        .product-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .product-item {
+            border-bottom: 1px solid #222;
+            padding: 16px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .product-item:hover {
+            background-color: #1a1a1a;
+        }
+
+        /* 悬停抖动动画 */
+        .product-item:hover .product-name {
+            animation: shake 0.3s ease-in-out;
+            color: #ccc;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            50% { transform: translateX(2px); }
+            75% { transform: translateX(-1px); }
+            100% { transform: translateX(0); }
+        }
+
+        .product-name {
+            color: #aaa;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        .product-status {
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        /* 缺货商品不可点击 */
+        .product-item.sold-out {
+            cursor: default;
+            opacity: 0.5;
+        }
+
+        .product-item.sold-out:hover {
+            background-color: transparent;
+        }
+
+        .product-item.sold-out:hover .product-name {
+            animation: none;
+        }
+
+        /* ========== 会员区 ========== */
+        .member-area {
+            margin-top: 30px;
+            text-align: center;
+            color: #555;
+            border-top: 1px dashed #2a2a2a;
+            padding-top: 20px;
+        }
+
+        .member-area p {
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .member-area input {
+            background-color: #111;
+            border: 1px solid #333;
+            color: #ccc;
+            padding: 8px;
+            width: 70%;
+            margin: 10px 0;
+            text-align: center;
+            font-family: inherit;
+            letter-spacing: 1px;
+        }
+
+        .member-area button {
+            background-color: #1a1a1a;
+            color: #8b0000;
+            border: 1px solid #333;
+            padding: 8px 24px;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 2px;
+            transition: background-color 0.3s;
+        }
+
+        .member-area button:hover {
+            background-color: #222;
+        }
+
+        /* 点击后出现的小字（默认隐藏） */
+        .hidden-message {
+            display: none;
+            margin-top: 15px;
+            color: #5a0000;
+            font-size: 0.7em;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        /* ========== 商品详情页 ========== */
+        .hidden-page {
+            display: none;
+        }
+
+        .back-link {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9em;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #999;
+        }
+
+        .product-detail {
+            margin-top: 20px;
+        }
+
+        .product-detail h2 {
+            color: #8b0000;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(139, 0, 0, 0.3);
+        }
+
+        /* 商品图片容器：模拟模糊瓶子 */
+        .product-image {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: #111;
+            border: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            filter: blur(0.5px) brightness(0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 用CSS绘制一个简单的瓶子轮廓 */
+        .product-image .bottle {
+            width: 60px;
+            height: 100px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 10px 10px 5px 5px;
+            position: relative;
+        }
+
+        .product-image .bottle::before {
+            content: "";
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            width: 30px;
+            height: 15px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .product-image .bottle::after {
+            content: "";
+            position: absolute;
+            bottom: 20px;
+            left: 10px;
+            width: 40px;
+            height: 30px;
+            background: #0d0d0d;
+            border-radius: 3px;
+            opacity: 0.5;
+        }
+
+        /* 图片上的模糊文字 */
+        .product-image .blur-text {
+            position: absolute;
+            bottom: 10px;
+            color: #555;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .detail-text {
+            margin: 15px 0;
+            line-height: 1.7;
+            color: #999;
+            font-size: 0.95em;
+            letter-spacing: 1px;
+        }
+
+        /* 评价区 */
+        .reviews {
+            margin: 20px 0;
+            font-size: 0.9em;
+            color: #777;
+            border-left: 2px solid #2a2a2a;
+            padding-left: 15px;
+        }
+
+        .reviews p {
+            margin: 10px 0;
+            font-style: italic;
+        }
+
+        .reviews .review-new {
+            animation: fadeIn 1s ease-in;
+            color: #8a7070;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 购买须知 */
+        .rules {
+            margin: 20px 0;
+            font-size: 0.85em;
+            color: #666;
+            line-height: 1.8;
+            border: 1px solid #2a2a2a;
+            padding: 12px 15px;
+            background-color: #0f0f0f;
+        }
+
+        /* 购买按钮 */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #1a1a1a;
+            color: #8b0000;
+            border: 1px solid #333;
+            text-align: center;
+            cursor: pointer;
+            font-size: 1.1em;
+            letter-spacing: 3px;
+            margin-top: 25px;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background-color: #222;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            background-color: #2a0a0a;
+        }
+
+        /* 按钮禁用状态 */
+        .btn.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        /* ========== 底部滚动小字 ========== */
+        .footer-scroll {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(0,0,0,0.7);
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .footer-scroll span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scrollText 40s linear infinite;
+            color: #4a4a4a;
+            font-size: 0.75em;
+            letter-spacing: 2px;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ========== 红屏闪烁 ========== */
+        .flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #8b0000;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+            transition: opacity 0.2s;
+        }
+
+        .flash-overlay.active {
+            opacity: 0.3;
+            transition: opacity 0s;
+        }
+
+        /* ========== 控制台日志 ========== */
+        /* 查看源代码才能发现 */
+    </style>
+    <!-- 看见灯笼别回头，别问是谁。 -->
+</head>
+<body>
+    <!-- 红屏闪烁层 -->
+    <div id="flashOverlay" class="flash-overlay"></div>
+
+    <div class="container">
+        <h1>三更铺</h1>
+        <div class="subtitle">只在深夜营业的杂货铺</div>
+        <div id="statusArea" class="status"></div>
+
+        <!-- ==================== 首页 ==================== -->
+        <div id="homePage">
+            <ul class="product-list">
+                <!-- 可购买的商品 -->
+                <li class="product-item" onclick="showDetail()">
+                    <span class="product-name">治头疼的特效药</span>
+                    <span class="product-status">仅剩3剂</span>
+                </li>
+                <!-- 缺货商品，不可点击 -->
+                <li class="product-item sold-out">
+                    <span class="product-name">无影灯笼</span>
+                    <span class="product-status">缺货</span>
+                </li>
+                <li class="product-item sold-out">
+                    <span class="product-name">柳叶水</span>
+                    <span class="product-status">缺货</span>
+                </li>
+            </ul>
+
+            <!-- 会员区 -->
+            <div class="member-area">
+                <p id="memberQuestion">你现在确定自己醒着吗？</p>
+                <input type="text" placeholder="回答" disabled>
+                <button id="memberBtn" onclick="memberAction()">不确定</button>
+                <div id="hiddenMessage" class="hidden-message">本店不出售活人所需之物。</div>
+            </div>
+        </div>
+
+        <!-- ==================== 商品详情页 ==================== -->
+        <div id="detailPage" class="hidden-page">
+            <a class="back-link" onclick="showHome()">← 返回</a>
+            <div class="product-detail">
+                <h2>治头疼的特效药</h2>
+
+                <!-- 模糊商品图 -->
+                <div class="product-image">
+                    <div class="bottle"></div>
+                    <div class="blur-text">图片模糊</div>
+                </div>
+
+                <div class="detail-text">
+                    多年顽固性头痛，一服见效。<br>
+                    睡前温水送服，服后关灯，勿看窗外。<br>
+                    可能出现短暂幻觉，属正常反应，无需惊慌。<br><br>
+                    成分不详。<br>
+                    介意勿拍。
+                </div>
+
+                <!-- 评价区，会动态增加新的评价 -->
+                <div class="reviews" id="reviewsContainer">
+                    <p>- “头不疼了，但半夜总觉得有人站在门口。”</p>
+                    <p>- “有效。就是醒来位置变了。”</p>
+                </div>
+
+                <div class="rules">
+                    1. 售出概不退换。<br>
+                    2. 收到后夜间拆封。<br>
+                    3. 若有不适，天亮前不要开门。
+                </div>
+
+                <button id="buyBtn" class="btn" onclick="purchase()">确定带走</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部滚动小字 -->
+    <div class="footer-scroll">
+        <span>本店商品均为特殊渠道收集 · 售出概不退换 · 深夜下单 · 不退不换 · 请勿在白天拆封 · 若有不适 · 天亮前不要开门 · 本店不出售活人所需之物 · 你在看吗？ · 别回头 ·</span>
+    </div>
+
+    <script>
+        // ============ 状态设置：此处控制店铺是否营业 ============
+        // 如果希望只在凌晨3-4点营业，可以将 true 改为以下代码：
+        // const now = new Date(); const hour = now.getHours(); const open = (hour >= 3 && hour < 4);
+        const open = true;  // 为了方便查看，设为始终营业
+
+        const statusArea = document.getElementById('statusArea');
+        const homePage = document.getElementById('homePage');
+        const detailPage = document.getElementById('detailPage');
+
+        if (open) {
+            statusArea.textContent = '本店营业中';
+            homePage.style.display = 'block';
+            detailPage.style.display = 'none';
+        } else {
+            statusArea.textContent = '本店打烊中';
+            homePage.style.display = 'none';
+            detailPage.style.display = 'none';
+        }
+
+        // ============ 页面切换函数 ============
+        function showDetail() {
+            homePage.style.display = 'none';
+            detailPage.style.display = 'block';
+        }
+
+        function showHome() {
+            homePage.style.display = 'block';
+            detailPage.style.display = 'none';
+        }
+
+        // ============ 购买按钮功能 ============
+        function purchase() {
+            const btn = document.getElementById('buyBtn');
+            if (btn.classList.contains('disabled')) return;
+
+            // 闪烁红屏
+            const flash = document.getElementById('flashOverlay');
+            flash.classList.add('active');
+            setTimeout(() => {
+                flash.classList.remove('active');
+            }, 200);
+
+            // 弹窗提示
+            alert('已记录，三日内夜半送达。请留门。');
+
+            // 按钮变为已下单状态
+            btn.textContent = '已下单';
+            btn.classList.add('disabled');
+        }
+
+        // ============ 会员区按钮功能 ============
+        function memberAction() {
+            const question = document.getElementById('memberQuestion');
+            const btn = document.getElementById('memberBtn');
+            const hiddenMsg = document.getElementById('hiddenMessage');
+
+            question.textContent = '那就好。';
+            btn.style.display = 'none';
+            hiddenMsg.style.display = 'block';
+        }
+
+        // ============ 动态诡异评价（每20秒随机出现一条） ============
+        const extraReviews = [
+            '“第三天了，我还在犹豫要不要把它吃完。”',
+            '“窗户外面有东西在晃，但我不敢看。”',
+            '“早上醒来，手里攥着一撮土。”',
+            '“我把药丢了，可它第二天又出现在床头。”',
+            '“别在半夜点开这个页面。”',
+            '“那个声音一直问：你确定自己醒着吗？”',
+            '“我好像走错路了，但腿不听使唤。”',
+            '“灯笼，灯笼，别挂在我家门口。”'
+        ];
+
+        function addRandomReview() {
+            const container = document.getElementById('reviewsContainer');
+            if (!container) return;
+            const randomIndex = Math.floor(Math.random() * extraReviews.length);
+            const newReview = document.createElement('p');
+            newReview.textContent = extraReviews[randomIndex];
+            newReview.classList.add('review-new');
+            container.appendChild(newReview);
+
+            // 限制评价数量，防止过多
+            const allReviews = container.querySelectorAll('p');
+            if (allReviews.length > 6) {
+                container.removeChild(allReviews[0]);
+            }
+        }
+
+        // 每20秒添加一条新评价（仅在详情页可见时）
+        setInterval(() => {
+            if (detailPage.style.display !== 'none') {
+                addRandomReview();
+            }
+        }, 20000);
+
+        // 也可以设定为进入详情页后每隔一段时间触发
+        // 为了让一开始就能看到动态效果，可以延迟几秒后先加一条
+        setTimeout(() => {
+            if (detailPage.style.display !== 'none') {
+                addRandomReview();
+            }
+        }, 5000);
+
+        // ============ 控制台隐藏信息 ============
+        console.log("%c三更铺", "color: #8b0000; font-size: 20px;");
+        console.log("你本不该在此时醒来。");
+        console.log("看见灯笼别回头，别问是谁。");
+    </script>
+</body>
+</html>
